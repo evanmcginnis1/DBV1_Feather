@@ -2,13 +2,21 @@
 
 The DBV1 Feather is a quadcopter built for the primary purpose of developing my familiarity with embedded systems. The name stands for Drone Build Version 1: Feather, with the Feather naming reflecting he Adafruit STM32F405 Feather Express MCU breakout board that this project is built upon. 
 
-Currently, the project lies in the testing phase, where I am dialing in the PID gain constants via a combination of trial-and-error, and quantitative flight log debugging. The primary goal at this stage of development is to achieve a hover for ten seconds.
-
 <p float="center">
 	<img src = "Assets/Quad_photo.jpeg" width = 40%>
 	<img src = "Assets/IMU_Image.jpeg" width = 30%>
   	<img src="Assets/Motor_testing_cropped.gif" width="25%">
 </p>
+
+## Project Status
+I consider this phase of the project to be complete. I have done flight testing and confirmed that the code itself works: all of the PID axes are aligned, the serial interface is functional, and the drone can (technically) fly. But, there have been some deviations from the original project scope. 
+
+I was originally going to have my quadcopter be self-leveling, using the IMU's built-in attitude estimation. However, upon moving to actual flight testing, it immediately became clear that that the IMU's built-in attitude estimation was not anywhere near good enough. The primary issue was that the its attitude estimation data output rate was far too slow. 
+Raw data can be output much faster. So I pivoted to flying in acrobatic mode, where the pilot's control sticks command rotation rates, not absolute angles for the drone to hold. This mode is used for drone racing and performing tricks, but it makes the drone much, much harder to fly. 
+
+Theoretically at least, it works. Based on a series of brief flight tests, I am confident that the quadcopter responds correctly to my control inputs. While the PID gains have room to be refined, that is a trivial step that could be easily performed if I were to find a qualified pilot. And, with the serial interface I built, dialing in the gain values can be done very efficiently. 
+
+Ultimately, I have gotten everything I wanted out of this phase of the project: I have become comfortable working with low-level embedded systems and building an entire project from scratch. I am confident that the lessons I have learned from this build will be immensely helpful towards whatever I decide to create in the future. 
 
 ## Skills
 - C Programming
@@ -32,7 +40,7 @@ Articles I wrote explaining my thought process through key decisions
 
 ## Features
 - Remote-control pilot input & stabilization via PID loop
-	- Pitch, roll axes are angle-controlled, yaw is rate controlled by pilot
+	- All axes are rate-controlled by pilot
 	- PID integrator windup clamp
 - Safety: Dual-failsafe motor arming scheme + automatic receiver-based disarm command on signal loss + stale signal packet shutdown
 - Flight data collection and logging via flash memory
@@ -71,20 +79,16 @@ The main thing that I've learned is that I need to dedicate even more time to th
 
 ## What's Next?
 ### Short-term
-A majority of this quadcopter is perfectly workable, and is capable of flying at a high level. The primary bottleneck, I believe, is the BNO055 IMU. 
+The primary bottleneck, besides needing a new pilot, is the BNO055 IMU because of its slow data output rate. 
 
-Switching to the ICM-42688-P will give me an exponentially faster data refresh rate of 32kHz, plus a data ready interrupt. Taking this raw data, I intend to run a fusion algorithm locally on the STM32 MCU, and then run the same PID loop as before, just at a greatly increased rate. This should improve stability dramatically. 
+Switching to the ICM-42688-P will give me an exponentially faster data refresh rate of 32kHz, plus a data ready interrupt. Taking this raw data, I intend to run a fusion algorithm locally on the STM32 MCU, which would allow me to make the quadcopter self-leveling.
 
-The ICM-42688-P comes in a surface-mount package, so I will need to fabricate another PCB to mount it on. For this new PCB, I will be sure to include plenty of ground holes to connect all of my components to. 
+I should also design a full-fledged PCB. Using breakout boards is convenient and speeds up development, but they take up a lot of space, and wiring ends up very messy. The PCB would include: a buck converter, voltage divider for measuring battery voltage, STM32F405 MCU, IMU, USB connector for programming, and a JST connector for connecting to the ESC. Ideally, this PCB would fit in the 30.5x30.5mm flight stack like a real, off-the-shelf flight controller.
 
-I should also design a full-fledged PCB. Using breakout boards is convenient and speeds up development, but they take up a lot of space, and wiring ends up very messy. The PCB would include: a buck converter, voltage divider for measuring battery voltage, STM32F405 MCU, IMU, USB connector for programming, and a JST connector for connecting to the ESC. Ideally, this PCB should fit in the 30.5x30.5mm flight stack like a real, off-the-shelf flight controller.
-
-Seems like I have my work cut out for me.
 ### Long-term ideas: 
 
 - RPM-filtered IMU data: use bidirectional DShot communication with ESC to calculate the amount of vibration produced by the motors at a given RPM, and subtract that vibration out of the IMU data
 - Add AM32 passthrough for programming ESCs directly via flight controller, instead of having to unplug ESC every time
-
 
 ## Acknowledgements
 
