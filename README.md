@@ -9,14 +9,9 @@ The DBV1 Feather is a quadcopter built for the primary purpose of developing my 
 </p>
 
 ## Project Status
-I consider this phase of the project to be complete. I have done flight testing and confirmed that the code itself works: all of the PID axes are aligned, the serial interface is functional, and the drone can (technically) fly. But, there have been some deviations from the original project scope. 
+I tested the quadcopter flying in rate mode, and it sort of works. The main issue is that I'm not a good enough pilot to keep it stable. So, I am have now implemented a complementary filter and cascaded PID loop in order to achieve self-leveling functionality. I am hopeful that this will work. However, given that it is the middle of winter, I am going to have to wait until the snow melts to do any more test flights. 
 
-I was originally going to have my quadcopter be self-leveling, using the IMU's built-in attitude estimation. However, upon moving to actual flight testing, it immediately became clear that that the IMU's built-in attitude estimation was not anywhere near good enough. The primary issue was that the its attitude estimation data output rate was far too slow. 
-Raw data can be output much faster. So I pivoted to flying in acrobatic mode, where the pilot's control sticks command rotation rates, not absolute angles for the drone to hold. This mode is used for drone racing and performing tricks, but it makes the drone much, much harder to fly. 
-
-Theoretically at least, it works. Based on a series of brief flight tests, I am confident that the quadcopter responds correctly to my control inputs. While the PID gains have room to be refined, that is a trivial step that could be easily performed if I were to find a qualified pilot. And, with the serial interface I built, dialing in the gain values can be done very efficiently. 
-
-Ultimately, I have gotten everything I wanted out of this phase of the project: I have become comfortable working with low-level embedded systems and building an entire project from scratch. I am confident that the lessons I have learned from this build will be immensely helpful towards whatever I decide to create in the future. 
+If the complementary filter does not work (and I haven't moved on to another project by then), I will try a Mahony filter instead. If that still doesn't work, then I will go ahead with upgrading the IMU to the ICM42688p for its increased accuracy and higher output rate. 
 
 ## Skills
 - C Programming
