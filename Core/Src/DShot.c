@@ -96,6 +96,7 @@ static void dshot_put_tc_callback_function(void);
 
 static void dshot_dma_tc_callback(DMA_HandleTypeDef *hdma);
 
+
 void dshot_write_from_percents(const uint16_t* motor_throttles_pcts) {
     uint16_t motor_throttles_raw[4];
 

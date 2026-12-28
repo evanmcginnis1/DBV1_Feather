@@ -254,7 +254,9 @@ static void write_metadata(uint8_t new_chunk_idx, uint32_t new_chunk_counter, co
                                         .roll_derivative_gain = roll_info->kd,
                                         .yaw_proportional_gain = yaw_info->kp,
                                         .yaw_integrator_gain = yaw_info->ki,
-                                        .yaw_derivative_gain = yaw_info->kd
+                                        .yaw_derivative_gain = yaw_info->kd,
+                                        //pitch and roll always share the same angle kp
+                                        .angle_proportional_gain = pitch_info->angle_kp
                                         };
                                         //todo: add crc calculation
     //&metadata is a pointer to metadata object. Cast tells compiler to treat that pointer as though it were pointing to
@@ -307,16 +309,15 @@ static void make_flightlog_packet(const Quadcopter_State_t* current_state, const
                                       .loop_dt_us = 1000000 / PID_LOOP_RATE_HZ,
                                       .batt_voltage_mV = 0,
 
-                                      //unused for now since in rate mode...
-                                      .pitch_angle = 0,
-                                      .roll_angle = 0,
+                                      .pitch_angle = imu_data->pitch_abs,
+                                      .roll_angle = imu_data->roll_abs,
 
                                       .pitch_rate = imu_data->pitch_rate,
                                       .roll_rate = imu_data->roll_rate,
                                       .yaw_rate = imu_data->yaw_rate,
 
-                                      .pilot_pitch_command_rate = pilot_setpoint[1],
-                                      .pilot_roll_command_rate = pilot_setpoint[0],
+                                      .pilot_pitch_command_angle = pilot_setpoint[1],
+                                      .pilot_roll_command_angle = pilot_setpoint[0],
                                       .pilot_yaw_command_rate = pilot_setpoint[3],
                                       .pilot_throttle_command = pilot_setpoint[2],
 

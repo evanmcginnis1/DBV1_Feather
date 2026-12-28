@@ -12,7 +12,7 @@
  #ifndef FLIGHTLOGGER_H
  #define FLIGHTLOGGER_H
 
- #define PACKET_VERSION 4
+ #define PACKET_VERSION 6
  
  //MUST be of size 64
  typedef struct {
@@ -25,18 +25,18 @@
 
    uint16_t batt_voltage_mV;
 
-   //unused for rate mode
+   //complimentary filter angles (deg) that the pitch/roll pid loops are based on
    float pitch_angle;
    float roll_angle;
 
-   //raw gyro data that pid loop is based on
+   //raw gyro data (dps); yaw pid loop is based on yaw_rate
    float pitch_rate;
    float roll_rate;
    float yaw_rate;
 
  //pilot command input after being converted into real units
-   float pilot_pitch_command_rate;
-   float pilot_roll_command_rate;
+   float pilot_pitch_command_angle;
+   float pilot_roll_command_angle;
    float pilot_yaw_command_rate;
    float pilot_throttle_command;
 //
@@ -75,6 +75,9 @@
   float yaw_proportional_gain;
   float yaw_integrator_gain;
   float yaw_derivative_gain;
+
+  //outer angle loop proportional gain, shared by pitch and roll
+  float angle_proportional_gain;
   uint16_t crc;
 
  } FlightLogger_Metadata_t;

@@ -9,15 +9,19 @@
  #ifndef IMU_MODEL_H_
  #define IMU_MODEL_H_
 
-//heading refers to the actual yaw value, not rate
+//rates are in dps, angles (*_abs) in degrees from the complimentary filter. yaw is rate only (no magnetometer)
 typedef struct {
     float pitch_rate;
     float yaw_rate;
     float roll_rate;
 
+    float accel_x;
+    float accel_y;
+    float accel_z;
+
     float pitch_abs;
     float roll_abs;
-    float yaw_abs;
+    //float yaw_abs;  //unused for now
 } IMU_Model_t;
 
  #endif /* IMU_MODEL_H_ */

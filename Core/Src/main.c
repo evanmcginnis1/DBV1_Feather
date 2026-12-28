@@ -102,7 +102,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart);
 //for timer
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim);
 /*
-//debugging only: prints IMU pitch rate (deg/s) once every DEBUG_PRINT_LOOP_DIVIDER calls
+//debugging only: prints IMU pitch/roll angles (deg) and rates (dps) once every DEBUG_PRINT_LOOP_DIVIDER calls
 //printf blocks while USB is busy, so this must not be called while armed
 static void debug_print_pitch_rate(const IMU_Model_t* imu_model) {
   static uint8_t loop_count = 0;
@@ -112,7 +112,8 @@ static void debug_print_pitch_rate(const IMU_Model_t* imu_model) {
   }
   loop_count = 0;
 
-  printf("Pitch: %.2f | Roll: %.2f | Yaw: %.2f\n", imu_model->pitch_rate, imu_model->roll_rate, imu_model->yaw_rate);
+  printf("Pitch: %.2f deg | Roll: %.2f deg | Pitch rate: %.2f | Roll rate: %.2f | Yaw rate: %.2f\n",
+         imu_model->pitch_abs, imu_model->roll_abs, imu_model->pitch_rate, imu_model->roll_rate, imu_model->yaw_rate);
 }
 */
 /* USER CODE END 0 */
@@ -125,7 +126,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  IMU_Model_t imu_model;
+  IMU_Model_t imu_model = {0};
   uint16_t ibus_data_pcts[IBUS_NUM_CHANNELS] = {0};
   uint16_t esc_commands_pcts[4] = {0};
   Quadcopter_State_t state = SOFT_DISARM;

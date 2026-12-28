@@ -12,7 +12,11 @@
 
 #include <stdint.h>
 #include "IMU_Model.h"
+//for IMU_ODR_HZ, which sets the loop rate
+#include "BNO055_Hardware.h"
 #include <stdbool.h>
+
+#define PID_ANGLE_KP 4
 
 #define PID_PITCH_KP 0.2
 #define PID_PITCH_KI 0
@@ -40,27 +44,25 @@
 
 
 #define PID_MAX_YAW_RATE_INPUT 200
+//pitch and roll are angle mode (degrees); yaw is rate mode (dps)
 //euler angle lockup at 45 degrees; not high performance, so don't need huge angles
-//#define PID_MAX_PITCH_ANGLE_INPUT 30
-//#define PID_MAX_ROLL_ANGLE_INPUT 30
+#define PID_MAX_PITCH_ANGLE_INPUT 45
+#define PID_MAX_ROLL_ANGLE_INPUT 45
 
-//subject to change
-#define PID_MAX_PITCH_RATE_INPUT 350
-#define PID_MAX_ROLL_RATE_INPUT 350
-
-//400 hz seems to be max rate that BNO055 can output data in gyro only mode
-#define PID_LOOP_RATE_HZ 400
+//define PID loop rate and IMU ODR constants separately because may use oversampling in future iterations
+#define PID_LOOP_RATE_HZ IMU_ODR_HZ
 
 #define NUM_MOTORS 4
 //pid constants are stored in a struct so that they can be updated on the fly
 typedef struct {
     //gain values
+    float angle_kp;
     float kp;
     float ki;
     float kd;
     float new_accum_error;
     float accumulated_error;
-    float prev_error;
+    float prev_rate;
 } PID_t;
 
 typedef struct {
@@ -69,9 +71,15 @@ typedef struct {
     int16_t yaw_pct;
 } Pid_Output_t;
 
-// struct implemented for better code clarity
+/* work in progress...
+typedef struct {
+    float p_output;
+    float i_output;
+    float d_output;
+}Pid_Component_Output_t;
+*/
 
-/* 
+/*
 Requires: Nothing
 Modifies: pid_x_info structs, where x is pitch, roll, yaw. Motor output idle and max values
 Requires: flash_init has been called
@@ -80,6 +88,7 @@ Effects: Initializes pid info structs for each axis. Gains are loaded from the m
          error and previous error terms to zero. Motor output idle and max are loaded from the same metadata,
          independently of the gains; if they are missing or invalid, uses PID_OUTPUT_IDLE and PID_OUTPUT_MAX instead.
 */
+
 void pid_init(void);
 
 void get_pid_info_pointers(const PID_t** pitch_info, const PID_t** roll_info, const PID_t** yaw_info);
@@ -105,7 +114,7 @@ bool pid_update_gains(void);
 /*
  * Requires: USB port is available
  * Modifies: PID loop gain variables, Virtual COM TX buffer, uart_data_ready
- * Effects: Prompts user for all nine gains at once and blocks until a valid set is confirmed, or user types 'keep'
+ * Effects: Prompts user for all ten gains (nine per-axis gains plus the shared angle kp) at once and blocks until a valid set is confirmed, or user types 'keep'
  *          to leave gains unchanged. Only updates gains in RAM; they are stored when the next log is created
  */
 void pid_user_update_all_gains(void);
@@ -128,7 +137,7 @@ void pid_print_update_single_gain_prompt(void);
 /*
 Requires: pilot commands are in TAER channel sequence. pilot command values are all percent-style integers from 0-1000 
 MUST VERIFY THAT QUAD IS ARMED BEFORE CALLING THIS FUNCTION. 
-          IMU data contains raw gyroscope rates (dps) for pitch, roll and yaw
+          IMU data contains filtered pitch/roll angles (deg) and the raw yaw gyro rate (dps)
 Modifies: esc_commands_pct array
 Effects:  Outputs four values (ranged 0-1000) into esc_commands_pct array
 */

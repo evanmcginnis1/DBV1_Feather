@@ -22,5 +22,19 @@
 */
 void IMU_init(I2C_HandleTypeDef* hi2c);
 
+/*
+* Requires: IMU_init has been called
+* Modifies: imu_model
+* Effects: Reads gyro rates (dps) and accel from the IMU, then updates pitch_abs and roll_abs (deg) with the
+*          complimentary filter. Must be called once per loop at IMU_ODR_HZ, armed or not, so the angle estimate
+*          has converged before arming
+*/
 void IMU_update_model(IMU_Model_t* imu_model);
+
+/*
+* Requires: pitch_const and roll_const are between 0 and 1 (NOT VALIDATED - MUST BE CHECKED BEFORE CALLING)
+* Modifies: complimentary filter gyro weights
+* Effects: Sets the gyro weight for each axis; the accel weight is 1 minus that value
+*/
+void IMU_update_complimentary_filter_constants(float pitch_const, float roll_const);
 #endif /* IMU_CONDUCTOR_H_ */

@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#define IMU_ODR_HZ 400
 
 //constants
 #define SINGLE_WRITE_DATA_SIZE    1
